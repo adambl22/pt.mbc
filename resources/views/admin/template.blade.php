@@ -384,7 +384,7 @@
     <a href="{{ route('admin.galeri.index') }}" class="nav-link {{ request()->routeIs('admin.galeri.*') ? 'active' : '' }}">
         Data Galeri
     </a>
-</li>
+</li>  
         {{-- Data Users --}}
         <li class="nav-item">
             <a
