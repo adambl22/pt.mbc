@@ -9,7 +9,10 @@
         "php": "^8.3",
         "barryvdh/laravel-dompdf": "^3.1",
         "laravel/framework": "^13.17",
-        "laravel/tinker": "^3.0"
+        "laravel/tinker": "^3.0",
+        "symfony/http-foundation": "^7.4",
+        "symfony/console": "^7.4",
+        "symfony/error-handler": "^7.4"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -77,6 +80,9 @@
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
+        "platform": {
+            "php": "8.3"
+        },
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
