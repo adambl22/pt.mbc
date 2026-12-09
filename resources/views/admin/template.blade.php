@@ -464,7 +464,7 @@
     {{-- Footer --}}
     <footer class="admin-footer">
 
-        &copy; {{ date('Y') }} MyProfile. All rights reserved.
+        &copy; {{ date('Y') }} PT. Mitra Bangun Cemerlang. All rights reserved.
 
     </footer>
 
