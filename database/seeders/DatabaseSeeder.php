@@ -13,10 +13,14 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      */
-    public function run()
-{
-    $this->call([
-        KainSeeder::class,
-    ]);
-}
+    public function run(): void
+    {
+        $this->call([
+            KainSeeder::class,
+            AdminSeeder::class,
+            // Tambahkan seeder Artikel dan Galeri di sini nanti jika sudah dibuat
+            // ArtikelSeeder::class,
+            // GaleriSeeder::class,
+        ]);
+    }
 }
