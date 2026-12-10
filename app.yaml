@@ -3,13 +3,6 @@ name: web-mbc
 owner: adamburhan4
 package: .
 app_id: da_Ko6IotJUq87d
-jobs:
-  - name: migrate-seed
-    trigger: post-deployment
-    action:
-      execute:
-        command: bash
-        cli_args: ["-lc", "cd /app && php artisan migrate --force && php artisan db:seed --force"]
 annotations:
   anybuild.run/config:
     composer_build_script: post-update-cmd

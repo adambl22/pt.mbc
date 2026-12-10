@@ -18,9 +18,6 @@ class DatabaseSeeder extends Seeder
         $this->call([
             KainSeeder::class,
             AdminSeeder::class,
-            // Tambahkan seeder Artikel dan Galeri di sini nanti jika sudah dibuat
-            // ArtikelSeeder::class,
-            // GaleriSeeder::class,
         ]);
     }
 }
