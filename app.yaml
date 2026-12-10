@@ -27,3 +27,6 @@ annotations:
   anybuild.run/version: 0.34.0
   wasmer.io/version: 7.6.0
 enable_email: true
+volumes:
+  - name: galeri-storage
+    mount: /storage/app/public/galeri
