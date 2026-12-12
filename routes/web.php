@@ -29,7 +29,7 @@ Route::get('/produk-kain/{id}', [KainController::class, 'show'])->name('kain.sho
 // ✅ PINDAHKAN KE SINI: Route Artikel & Galeri Publik
 Route::get('/artikel', [FrontArtikelController::class, 'index'])->name('artikel.index');
 Route::get('/artikel/{id}', [FrontArtikelController::class, 'show'])->name('artikel.show');
-Route::get('/galeri', [FrontGaleriController::class, 'index'])->name('galeri.index');
+Route::get('/galeri', [FrontGaleriController::class, 'index'])->name('galeri.index.store');
 
 
 /*
