@@ -1,98 +1,154 @@
+
 <?php
 
-namespace App\Http\Controllers\Admin; // PENTING: Perhatikan namespace Admin
+namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Galeri;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 class GaleriController extends Controller
 {
-    // 1. Menampilkan daftar galeri di admin
+    // MENAMPILKAN DATA GALERI
     public function index()
     {
-        $galeris = Galeri::latest()->paginate(10);
+        $galeris = Galeri::latest()->paginate(12);
+
         return view('admin.galeri.index', compact('galeris'));
     }
 
-    // 2. Menampilkan form tambah
+    // MENAMPILKAN FORM TAMBAH
     public function create()
     {
         return view('admin.galeri.create');
     }
 
-    // 3. STORE CONTROLLER: Menyimpan data & Upload Gambar
+    // MENYIMPAN GALERI BARU
     public function store(Request $request)
     {
-        // Validasi input
         $request->validate([
-            'judul'  => 'required|string|max:255',
-            'gambar' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048', // Maks 2MB
+            'judul' => 'required|string|max:255',
+            'gambar' => 'required|image|mimes:jpg,jpeg,png,gif,webp|max:5120',
         ]);
 
-        // Cek apakah ada file yang di-upload
-        if ($request->hasFile('gambar')) {
-            
-            // Simpan file ke folder storage/app/public/galeri
-            // Laravel otomatis akan membuat nama file unik (hash)
-            $path = $request->file('gambar')->store('galeri', 'public');
+        $path = null;
 
-            // Simpan data ke database
-            Galeri::create([
-                'judul'  => $request->judul,
-                'gambar' => $path, // Yang disimpan hanya path-nya saja
-            ]);
+        try {
+            // Upload gambar ke storage/app/public/galeri
+            $path = $request->file('gambar')
+                ->store('galeri', 'public');
 
-            // Redirect kembali ke halaman index admin dengan pesan sukses
-            return redirect()->route('admin.galeri.index')->with('success', 'Galeri berhasil ditambahkan!');
+            // Simpan ke database
+            DB::transaction(function () use ($request, $path) {
+                Galeri::create([
+                    'judul' => $request->judul,
+                    'gambar' => $path,
+                ]);
+            });
+
+            return redirect()
+                ->route('admin.galeri.index')
+                ->with('success', 'Galeri berhasil ditambahkan!');
+
+        } catch (\Throwable $e) {
+
+            // Hapus file jika penyimpanan database gagal
+            if ($path) {
+                Storage::disk('public')->delete($path);
+            }
+
+            return back()
+                ->withInput()
+                ->with('error', 'Gagal menyimpan galeri: ' . $e->getMessage());
         }
-
-        // Jika gagal
-        return redirect()->back()->with('error', 'Gagal mengupload gambar.')->withInput();
     }
 
-    // 4. Menampilkan form edit
-    public function edit(Galeri $galeri)
+    // MENAMPILKAN FORM EDIT
+    public function edit($id)
     {
+        $galeri = Galeri::findOrFail($id);
+
         return view('admin.galeri.edit', compact('galeri'));
     }
 
-    // 5. Memproses update data
-    public function update(Request $request, Galeri $galeri)
+    // MEMPERBARUI GALERI
+    public function update(Request $request, $id)
     {
+        $galeri = Galeri::findOrFail($id);
+
         $request->validate([
-            'judul'  => 'required|string|max:255',
-            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'judul' => 'required|string|max:255',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:5120',
         ]);
 
-        $data = ['judul' => $request->judul];
+        $pathLama = $galeri->gambar;
+        $pathBaru = null;
 
-        // Jika user mengupload gambar baru
-        if ($request->hasFile('gambar')) {
-            // Hapus gambar lama jika ada
-            if ($galeri->gambar && Storage::disk('public')->exists($galeri->gambar)) {
-                Storage::disk('public')->delete($galeri->gambar);
+        try {
+            if ($request->hasFile('gambar')) {
+                $pathBaru = $request->file('gambar')
+                    ->store('galeri', 'public');
             }
-            // Simpan gambar baru
-            $data['gambar'] = $request->file('gambar')->store('galeri', 'public');
+
+            DB::transaction(function () use ($request, $galeri, $pathBaru) {
+                $galeri->judul = $request->judul;
+
+                if ($pathBaru) {
+                    $galeri->gambar = $pathBaru;
+                }
+
+                $galeri->save();
+            });
+
+            // Hapus gambar lama setelah data berhasil diperbarui
+            if ($pathBaru && $pathLama) {
+                Storage::disk('public')->delete($pathLama);
+            }
+
+            return redirect()
+                ->route('admin.galeri.index')
+                ->with('success', 'Galeri berhasil diperbarui!');
+
+        } catch (\Throwable $e) {
+
+            if ($pathBaru) {
+                Storage::disk('public')->delete($pathBaru);
+            }
+
+            return back()
+                ->withInput()
+                ->with('error', 'Gagal memperbarui galeri: ' . $e->getMessage());
         }
-
-        $galeri->update($data);
-
-        return redirect()->route('admin.galeri.index')->with('success', 'Galeri berhasil diperbarui!');
     }
 
-    // 6. Menghapus data
-    public function destroy(Galeri $galeri)
+    // MENGHAPUS GALERI
+    public function destroy($id)
     {
-        // Hapus file fisik dari storage sebelum menghapus database
-        if ($galeri->gambar && Storage::disk('public')->exists($galeri->gambar)) {
-            Storage::disk('public')->delete($galeri->gambar);
-        }
-        
-        $galeri->delete();
+        $galeri = Galeri::findOrFail($id);
 
-        return redirect()->route('admin.galeri.index')->with('success', 'Galeri berhasil dihapus!');
+        try {
+            $path = $galeri->gambar;
+
+            DB::transaction(function () use ($galeri) {
+                $galeri->delete();
+            });
+
+            if ($path) {
+                Storage::disk('public')->delete($path);
+            }
+
+            return redirect()
+                ->route('admin.galeri.index')
+                ->with('success', 'Galeri berhasil dihapus!');
+
+        } catch (\Throwable $e) {
+
+            return back()->with(
+                'error',
+                'Gagal menghapus galeri: ' . $e->getMessage()
+            );
+        }
     }
 }

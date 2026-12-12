@@ -1,54 +1,103 @@
-{{-- resources/views/admin/galeri/create.blade.php --}}
+
 @extends('admin.template')
 
 @section('title', 'Tambah Galeri')
 @section('page-heading', 'Tambah Galeri')
 
 @section('content')
-<div class="admin-panel">
-    <div class="d-flex justify-content-between mb-4">
-        <h3 class="h5 fw-bold mb-0">Form Tambah Galeri</h3>
-        <a href="{{ route('admin.galeri.index') }}" class="btn btn-secondary btn-sm">Kembali</a>
-    </div>
 
-    <form action="{{ route('admin.galeri.store') }}" method="POST" enctype="multipart/form-data">
+<div class="admin-panel">
+
+    <h5 class="mb-4">Form Tambah Foto Galeri</h5>
+
+    @if(session('error'))
+        <div class="alert alert-danger">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form
+        action="{{ route('admin.galeri.store') }}"
+        method="POST"
+        enctype="multipart/form-data">
+
         @csrf
 
         <div class="mb-3">
-            <label for="judul" class="form-label">Judul / Keterangan Foto <span class="text-danger">*</span></label>
-            <input type="text" id="judul" name="judul" value="{{ old('judul') }}" class="form-control @error('judul') is-invalid @enderror" required>
-            @error('judul') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            <label class="form-label">
+                Judul / Keterangan
+            </label>
+
+            <input
+                type="text"
+                name="judul"
+                class="form-control"
+                value="{{ old('judul') }}"
+                placeholder="Masukkan judul galeri"
+                required>
         </div>
 
-        <div class="mb-4">
-            <label class="form-label" for="gambar">Upload Gambar <span class="text-danger">*</span></label>
-            <input class="form-control @error('gambar') is-invalid @enderror" type="file" id="gambar" name="gambar" accept="image/*" required onchange="previewImage(event)">
-            @error('gambar') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        <div class="mb-3">
+            <label class="form-label">
+                Pilih Gambar
+            </label>
 
-            <div class="mt-3">
-                <img id="img-preview" src="" alt="Preview Gambar" class="img-thumbnail d-none" style="max-height: 250px; object-fit: cover;">
-            </div>
+            <input
+                type="file"
+                name="gambar"
+                class="form-control"
+                accept="image/jpeg,image/png,image/jpg,image/gif,image/webp"
+                required>
+
+            <small class="text-muted">
+                Format JPG, JPEG, PNG, GIF, WEBP. Maksimal 5 MB.
+            </small>
         </div>
 
-        <div class="d-flex justify-content-end gap-2 pt-4 border-top">
-            <button type="submit" class="btn btn-primary">Simpan Galeri</button>
+        <div class="mb-3">
+            <img
+                id="preview"
+                src=""
+                style="display:none;width:200px;height:150px;object-fit:cover;border-radius:5px;">
         </div>
+
+        <button type="submit" class="btn btn-primary">
+            Simpan Galeri
+        </button>
+
+        <a href="{{ route('admin.galeri.index') }}"
+           class="btn btn-secondary">
+            Kembali
+        </a>
+
     </form>
-</div>
-@endsection
 
-@push('scripts')
+</div>
+
 <script>
-    function previewImage(event) {
-        const reader = new FileReader();
-        reader.onload = function(){
-            const output = document.getElementById('img-preview');
-            output.src = reader.result;
-            output.classList.remove('d-none');
-        };
-        if(event.target.files[0]){
-            reader.readAsDataURL(event.target.files[0]);
-        }
+document.querySelector('input[name="gambar"]').addEventListener('change', function(event) {
+
+    const file = event.target.files[0];
+    const preview = document.getElementById('preview');
+
+    if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = 'block';
+    } else {
+        preview.style.display = 'none';
     }
+
+});
 </script>
-@endpush
+
+@endsection
