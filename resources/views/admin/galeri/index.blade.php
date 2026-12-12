@@ -26,7 +26,7 @@
                     <td>{{ $galeris->firstItem() + $index }}</td>
                     <td>
                         @if($galeri->gambar)
-                            <img src="{{ Str::startsWith($galeri->gambar, 'galeri/') ? asset('storage/' . $galeri->gambar) : asset('img/' . $galeri->gambar) }}" alt="Gambar" width="80" class="rounded">
+                        <img src="{{ asset('storage/' . $galeri->gambar) }}" alt="{{ $galeri->judul }}" class="img-fluid">
                         @else
                             <span class="text-muted">-</span>
                         @endif
